@@ -33,8 +33,7 @@
   <div class="grid-catalog" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 30px; max-width: 1200px; margin: 0 auto;">
         <!-- Карточка 1: Метизы -->
         <a href="{{ url_for('category_view', slug='metizy') }}" class="product-card">
-            <div class="product-img" style="background-image: url('https://uniform-met.ru/upload/images/articles/klassifikatsiya-boltov/image004.jpg'); height: 200px; background-size: cover;">
-            </div>
+            <div class="product-img" style="background-image: url('{{ url_for('static', filename='metizy.jpg') }}'); height: 200px; background-size: cover;"></div>
             <div class="product-info">
                 <h3>Метизы и Анкеры</h3>
                 <p>Болты, гайки, шайбы, анкерные болты.</p>
@@ -52,7 +51,7 @@
 
         <!-- Карточка 3: Скобяные -->
         <a href="{{ url_for('category_view', slug='skobyanye') }}" class="product-card">
-            <div class="product-img" style="background-image: url('https://nashdom41.ru/upload/images/07%D0%B4%D0%BB%D0%B4.jpg'); height: 200px; background-size: cover;"></div>
+            <div class="product-img" style="background-image: url('{{ url_for('static', filename='skob.jpg') }}'); height: 200px; background-size: cover;"></div>
             <div class="product-info">
                 <h3>Скобяные изделия</h3>
                 <p>Ручки, петли, замки, фурнитура.</p>
