@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Крепёж от А до Я{% endblock %}</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<header style="padding: 10px 5%; align-items: center; gap: 20px;">
+
+    <!-- 1. Логотип -->
+    <a href="{{ url_for('index') }}" class="logo" style="flex-shrink: 0;">Крепёж <span>от А до Я</span></a>
+
+    <!-- 2. Кнопка Каталог (гамбургер) -->
+    <a href="{{ url_for('catalog') }}" class="catalog-btn">
+        <i class="fas fa-bars"></i> Каталог
+    </a>
+
+    <!-- 3. Поиск по центру -->
+    <form action="{{ url_for('catalog') }}" method="GET" class="main-search-form">
+        <input type="text" name="q" placeholder="Найти товар..." value="{{ request.args.get('q', '') }}">
+        <button type="submit"><i class="fas fa-search"></i></button>
+    </form>
+
+    <!-- 4. Иконки справа -->
+    <div class="header-icons">
+        <a href="#contacts" class="header-icon">
+            <i class="fas fa-map-marker-alt"></i>
+            <span>Контакты</span>
+        </a>
+
+        {% if current_user.is_authenticated %}
+            <a href="{{ url_for('profile') }}" class="header-icon">
+                <i class="fas fa-user"></i>
+                <span>Профиль</span>
+            </a>
+            <a href="{{ url_for('logout') }}" class="header-icon" style="color:#ff6b6b;">
+                <i class="fas fa-sign-out-alt"></i>
+                <span>Выйти</span>
+            </a>
+        {% else %}
+            <a href="{{ url_for('login') }}" class="header-icon">
+                <i class="fas fa-user"></i>
+                <span>Войти</span>
+            </a>
+        {% endif %}
+
+        <!-- Избранное -->
+        <a href="{{ url_for('favorites') }}" class="header-icon">
+            <i class="fas fa-heart"></i>
+            <span>Избранное</span>
+        </a>
+
+        <!-- Корзина -->
+        <a href="{{ url_for('cart_view') }}" class="header-icon cart-icon-wrap">
+            <i class="fas fa-shopping-cart"></i>
+            <span>Корзина</span>
+            {% if cart_count > 0 %}
+                <span class="cart-badge" style="position: absolute; top: -5px; right: 15px;">{{ cart_count }}</span>
+            {% endif %}
+        </a>
+    </div>
+</header>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    <div class="flash-messages">
+    {% for category, message in messages %}
+      <div class="flash flash-{{ category }}">{{ message }}</div>
+    {% endfor %}
+    </div>
+  {% endif %}
+{% endwith %}
+
+{% block content %}{% endblock %}
+
+<!-- Подвал с настоящими контактами -->
+<footer id="contacts">
+    <div class="footer-content">
+        <div class="footer-col">
+            <h4>ООО «Крепёж от А до Я»</h4>
+            <p>Самарский поставщик строительного крепежа, скобяных изделий и товаров для ремонта.</p>
+        </div>
+        <div class="footer-col">
+            <h4>Контакты</h4>
+            <p><i class="fas fa-map-marker-alt"></i> г. Самара, ул. Товарная, 1В</p>
+            <p><i class="fas fa-phone"></i> +7 (903) 300-07-97</p>
+            <p><i class="fas fa-phone"></i> +7 (927) 742-28-72 (справочная)</p>
+        </div>
+        <div class="footer-col">
+            <h4>Режим работы</h4>
+            <p>Пн-Пт: с 09:00 до 18:00</p>
+            <p>Сб: с 10:00 до 15:00</p>
+            <p>Вс: выходной</p>
+        </div>
+    </div>
+    <div class="copyright">
+        &copy; 2024 ООО «Крепёж от А до Я». Все права защищены.
+    </div>
+</footer>
+
+<!-- Модалка заказа звонка -->
+<div id="callbackModal" class="modal">
+    <div class="modal-content">
+        <span class="close" onclick="closeCallback()">&times;</span>
+        <h2>Заказать звонок</h2>
+        <form id="callbackForm">
+            <input type="text" name="name" placeholder="Ваше имя" required>
+            <input type="tel" name="phone" placeholder="Телефон" required>
+            <button type="submit">Отправить</button>
+        </form>
+        <div id="callbackResult"></div>
+    </div>
+</div>
+
+<script>
+// --- Скрипты для модалки звонка (если она где-то вызывается) ---
+function openCallback() { document.getElementById('callbackModal').style.display = 'block'; }
+function closeCallback() { document.getElementById('callbackModal').style.display = 'none'; }
+
+const cbForm = document.getElementById('callbackForm');
+if (cbForm) {
+    cbForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const res = await fetch('/api/callback', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify(Object.fromEntries(new FormData(e.target).entries()))
+        });
+        const json = await res.json();
+        const result = document.getElementById('callbackResult');
+        result.textContent = json.ok ? '✅ ' + json.message : '❌ ' + json.error;
+        result.style.color = json.ok ? 'green' : 'red';
+        if(json.ok) { e.target.reset(); setTimeout(closeCallback, 2000); }
+    });
+}
+
+// --- Скрипт для работы Избранного (сердечек) ---
+async function toggleFavorite(productId, btnElement) {
+    {% if not current_user.is_authenticated %}
+        window.location.href = "{{ url_for('login') }}";
+        return;
+    {% endif %}
+
+    try {
+        const response = await fetch(`/favorite/toggle/${productId}`, {
+            method: 'POST',
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest',
+                'Content-Type': 'application/json'
+            }
+        });
+
+        const data = await response.json();
+        const icon = btnElement.querySelector('i');
+
+               if (data.status === 'added') {
+            btnElement.classList.add('active');
+            icon.classList.remove('far');
+            icon.classList.add('fas');
+            // Если это большая кнопка на странице товара - меняем текст
+            if(btnElement.id === 'favBtnProduct') {
+                document.getElementById('favText').textContent = 'В избранном';
+            }
+        } else if (data.status === 'removed') {
+            btnElement.classList.remove('active');
+            icon.classList.remove('fas');
+            icon.classList.add('far');
+            // Возвращаем текст обратно
+            if(btnElement.id === 'favBtnProduct') {
+                document.getElementById('favText').textContent = 'В избранное';
+            }
+            // Если мы на странице избранного, удаляем карточку с экрана
+            if (window.location.pathname === '/favorites') {
+                btnElement.closest('.product-card').remove();
+            }
+        }
+    } catch (error) {
+        console.error('Ошибка:', error);
+    }
+}
+
+// Автоскрытие уведомлений
+setTimeout(() => { document.querySelectorAll('.flash').forEach(f => f.style.display = 'none'); }, 4000);
+</script>
+
+</body>
+</html>

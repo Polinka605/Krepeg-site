@@ -1,0 +1,101 @@
+{% extends 'base.html' %}
+{% block title %}Корзина{% endblock %}
+
+{% block content %}
+<section class="catalog" style="min-height: 60vh;">
+    <h2 class="section-title">Ваша корзина</h2>
+
+    {% if cart_items %}
+    <div class="cart-container">
+        <div class="cart-items">
+            {% for item in cart_items %}
+                       <div class="cart-item">
+                <!-- Ссылка на картинку -->
+                <a href="{{ url_for('product_detail', product_id=item.product.id) }}">
+                    <div class="cart-item-img" style="background-image: url('{{ item.product.image }}');"></div>
+                </a>
+                <div class="cart-item-info">
+                    <!-- Ссылка на название -->
+                    <h3><a href="{{ url_for('product_detail', product_id=item.product.id) }}" style="color: inherit; text-decoration: none;">{{ item.product.name }}</a></h3>
+                    <p>Цена: {{ '%.2f'|format(item.product.price) }} ₽ / {{ item.product.unit }}</p>
+                </div>
+
+                <div class="cart-qty-stepper" data-id="{{ item.product.id }}">
+                    <button type="button" class="qty-btn minus">-</button>
+                    <input type="text" class="qty-display" value="{{ item.qty }}" readonly>
+                    <button type="button" class="qty-btn plus">+</button>
+                </div>
+
+                <div class="cart-item-subtotal">
+                    <strong>{{ '%.2f'|format(item.subtotal) }} ₽</strong>
+                </div>
+                <div class="cart-item-remove">
+                    <a href="{{ url_for('cart_remove', product_id=item.product.id) }}" class="btn-remove" title="Удалить"><i class="fas fa-trash"></i></a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <div class="cart-sidebar">
+            <div class="cart-summary">
+                <h3>Итого к оплате:</h3>
+                <div class="total-price">{{ '%.2f'|format(total) }} ₽</div>
+            </div>
+
+            <div class="checkout-form">
+                {% if current_user.is_authenticated %}
+                    <h3>Оформить заказ</h3>
+                    <form method="post" action="{{ url_for('checkout') }}">
+                        <input type="text" name="name" value="{{ current_user.name }}" placeholder="Ваше имя" required>
+                        <input type="tel" name="phone" value="{{ current_user.phone }}" placeholder="Телефон" required>
+                        <textarea name="address" placeholder="Адрес доставки (или самовывоз)" required></textarea>
+                        <button type="submit" class="btn-checkout">Подтвердить заказ</button>
+                    </form>
+                {% else %}
+                    <h3>Оформление заказа</h3>
+                    <p style="margin-bottom: 15px; color: #666;">Для оформления заказа нужно войти в аккаунт.</p>
+                    <a href="{{ url_for('login', next=url_for('cart_view')) }}" class="btn-checkout" style="display:block; text-align:center; text-decoration:none;">Войти и оформить</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="empty-cart">
+        <i class="fas fa-shopping-cart" style="font-size: 4rem; color: #ccc; margin-bottom: 20px;"></i>
+        <p>Ваша корзина пуста.</p>
+        <a href="{{ url_for('catalog') }}" class="btn-main" style="margin-top:20px; display:inline-block;">Перейти в каталог</a>
+    </div>
+    {% endif %}
+</section>
+
+<script>
+document.querySelectorAll('.cart-qty-stepper').forEach(stepper => {
+    const id = stepper.dataset.id;
+    const display = stepper.querySelector('.qty-display');
+
+    stepper.querySelector('.plus').addEventListener('click', async () => {
+        display.value = parseInt(display.value) + 1;
+        await updateCart(id, 'plus');
+    });
+
+    stepper.querySelector('.minus').addEventListener('click', async () => {
+        const val = parseInt(display.value);
+        if (val > 1) {
+            display.value = val - 1;
+            await updateCart(id, 'minus');
+        } else {
+            window.location.href = "{{ url_for('cart_remove', product_id=0) }}".replace('0', id);
+        }
+    });
+
+    async function updateCart(productId, action) {
+        await fetch('/cart/update', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({id: productId, action: action})
+        });
+        location.reload();
+    }
+});
+</script>
+{% endblock %}

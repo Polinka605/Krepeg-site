@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% block title %}Админка{% endblock %}
+
+{% block content %}
+<section class="catalog">
+    <h2 class="section-title">Оформленные заказы</h2>
+
+    <table class="admin-table">
+        <tr>
+            <th>#</th>
+            <th>Имя</th>
+            <th>Телефон</th>
+            <th>Адрес</th>
+            <th>Сумма</th>
+            <th>Дата</th>
+            <th>Статус</th>
+            <th></th>
+        </tr>
+        {% for o in orders %}
+        <tr>
+            <td>{{ o.id }}</td>
+            <td>{{ o.name }}</td>
+            <td>{{ o.phone }}</td>
+            <td>{{ o.address }}</td>
+            <td><strong>{{ '%.2f'|format(o.total_price) }} ₽</strong></td>
+            <td>{{ o.created_at.strftime('%d.%m.%Y %H:%M') }}</td>
+            <td>{% if o.processed %}✅ Обработан{% else %}⏳ Новый{% endif %}</td>
+            <td>
+                {% if not o.processed %}
+                <form method="post" action="{{ url_for('process_order', order_id=o.id) }}">
+                    <button class="btn-header" style="padding:5px 10px; font-size:0.8rem;">Обработать</button>
+                </form>
+                {% endif %}
+            </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="8" style="text-align: center; padding: 20px;">Заказов пока нет.</td></tr>
+        {% endfor %}
+    </table>
+</section>
+{% endblock %}

@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block title %}Вход и регистрация{% endblock %}
+
+{% block content %}
+<section class="catalog" style="min-height: 70vh; display: flex; justify-content: center; align-items: center; background: #f4f7f6;">
+    <div class="auth-box" style="box-shadow: 0 10px 30px rgba(0,0,0,0.1);">
+        <h2 class="section-title" style="margin-bottom: 30px;">Вход или регистрация</h2>
+
+        <!-- Здесь мы по сути используем одну форму, которая может и логинить, и создавать (для простоты оставим логин, а ссылку на рег сделаем внизу) -->
+        <form method="post">
+            <input type="email" name="email" placeholder="Email" required style="margin-bottom: 15px;">
+            <input type="password" name="password" placeholder="Пароль" required style="margin-bottom: 20px;">
+            <button type="submit" class="btn-checkout" style="background: #ff8c00; font-size: 1.1rem;">Войти</button>
+        </form>
+
+        <div style="text-align: center; margin-top: 20px;">
+            <span style="color: #666;">Нет аккаунта?</span>
+            <a href="{{ url_for('register') }}" style="color: #ff8c00; font-weight: bold; text-decoration: underline;">Зарегистрироваться</a>
+        </div>
+    </div>
+</section>
+{% endblock %}

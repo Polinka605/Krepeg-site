@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+{% block title %}Каталог{% endblock %}
+
+{% block content %}
+<section class="catalog" style="padding-top:40px;">
+    <h2 class="section-title">
+        {% if search_query %}
+            Результаты поиска: «{{ search_query }}»
+        {% elif active_category %}
+            {{ active_category.name }}
+        {% else %}
+            Каталог товаров
+        {% endif %}
+    </h2>
+
+    {% if not search_query %}
+    <div class="filter-bar">
+        <a href="{{ url_for('catalog') }}" class="filter-btn {% if not active_category %}active{% endif %}">Все</a>
+        {% for cat in categories %}
+        <a href="{{ url_for('category_view', slug=cat.slug) }}" class="filter-btn {% if active_category and active_category.id == cat.id %}active{% endif %}">
+           {{ cat.name }}
+        </a>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div style="text-align: center; margin-bottom: 30px;">
+        <a href="{{ url_for('catalog') }}" class="filter-btn">Сбросить поиск</a>
+    </div>
+    {% endif %}
+
+    <div class="grid-catalog">
+        {% for p in products %}
+        <div class="product-card">
+          <a href="{{ url_for('product_detail', product_id=p.id) }}" style="text-decoration: none; color: inherit;">
+    <div class="product-img" style="background-image: url('{{ p.image }}');">
+        <!-- Кнопку избранного оставляем -->
+        <button class="fav-btn" onclick="event.preventDefault(); toggleFavorite({{ p.id }}, this);">
+            <i class="far fa-heart"></i>
+        </button>
+    </div>
+</a>
+<div class="product-info">
+    <h3><a href="{{ url_for('product_detail', product_id=p.id) }}">{{ p.name }}</a></h3>
+                <p>{{ p.description }}</p>
+                <div class="product-footer">
+                    <span class="price">{{ '%.2f'|format(p.price) }} ₽ / {{ p.unit }}</span>
+                    <span class="stock {% if not p.in_stock %}out{% endif %}">
+                        {% if p.in_stock %}В наличии{% else %}Под заказ{% endif %}
+                    </span>
+                </div>
+                <form method="post" action="{{ url_for('cart_add', product_id=p.id) }}" style="margin-top: 15px;">
+                    <button type="submit" class="btn-add-cart">
+                        <i class="fas fa-cart-plus"></i> В корзину
+                    </button>
+                </form>
+            </div>
+        </div>
+        {% else %}
+        <div style="grid-column: 1 / -1; text-align: center; padding: 40px;">
+            <i class="fas fa-search" style="font-size: 3rem; color: #ccc; margin-bottom: 15px;"></i>
+            <p style="font-size: 1.2rem; color: #666;">По запросу «{{ search_query }}» ничего не найдено.</p>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

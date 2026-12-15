@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% block title %}Личный кабинет{% endblock %}
+
+{% block content %}
+<section class="catalog" style="min-height: 60vh;">
+    <h2 class="section-title">Мои заказы</h2>
+
+    <div class="profile-info" style="background: white; padding: 20px; border-radius: 10px; margin-bottom: 30px; box-shadow: 0 5px 15px rgba(0,0,0,0.05);">
+        <h3>Привет, {{ current_user.name }}!</h3>
+        <p>Ваш Email: {{ current_user.email }} | Телефон: {{ current_user.phone }}</p>
+    </div>
+
+    {% if orders %}
+        <div class="orders-list">
+            {% for order in orders %}
+            <div class="order-card" style="background: white; padding: 20px; border-radius: 10px; margin-bottom: 20px; box-shadow: 0 5px 15px rgba(0,0,0,0.05);">
+                <div style="display:flex; justify-content: space-between; border-bottom: 1px solid #eee; padding-bottom:10px; margin-bottom:10px;">
+                    <strong>Заказ №{{ order.id }} от {{ order.created_at.strftime('%d.%m.%Y') }}</strong>
+                    <span style="color{% if order.processed %}green{% else %}#ff8c00{% endif %}; font-weight:bold;">
+                        {% if order.processed %}Обработан{% else %}В обработке{% endif %}
+                    </span>
+                </div>
+                <ul style="list-style: none;">
+                    {% for item in order.items %}
+                    <li style="padding: 5px 0; color:#666;">
+                        {{ item.product.name }} — {{ item.quantity }} {{ item.product.unit }} x {{ '%.2f'|format(item.price) }} ₽
+                    </li>
+                    {% endfor %}
+                </ul>
+                <div style="text-align: right; margin-top: 10px; font-size: 1.2rem; font-weight: 800;">
+                    Итого: {{ '%.2f'|format(order.total_price) }} ₽
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p style="text-align:center; color:#666;">У вас пока нет заказов.</p>
+    {% endif %}
+</section>
+{% endblock %}

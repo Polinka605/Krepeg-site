@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+{% block title %}Крепёж от А до Я — главная{% endblock %}
+
+{% block content %}
+
+<!-- Главный экран с вашей картинкой -->
+<section class="hero" style="background: linear-gradient(rgba(26, 37, 47, 0.7), rgba(26, 37, 47, 0.7)), url('{{ url_for('static', filename='wood.jpg') }}') center/cover;">
+    <h1>Надежный крепёж для любых задач в Самаре</h1>
+    <p>Оптовые и розничные поставки строительного крепежа. Работаем с застройщиками, бригадами и частными мастерами.</p>
+    <a href="{{ url_for('catalog') }}" class="btn-main">Перейти в каталог</a>
+</section>
+
+<section class="features" id="about">
+    <div class="feature-card">
+        <i class="fas fa-boxes"></i>
+        <h3>Широкий ассортимент</h3>
+        <p>Более 10 000 наименований крепежа и скобяных изделий в наличии.</p>
+    </div>
+    <div class="feature-card">
+        <i class="fas fa-truck-fast"></i>
+        <h3>Быстрая доставка</h3>
+        <p>Оперативная отгрузка опта и доставка по Самаре и области.</p>
+    </div>
+    <div class="feature-card">
+        <i class="fas fa-tags"></i>
+        <h3>Гибкие цены</h3>
+        <p>Спецусловия, отсрочки и скидки для опта и бригад.</p>
+    </div>
+</section>
+
+<section class="catalog">
+    <h2 class="section-title">Популярные категории</h2>
+  <div class="grid-catalog" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 30px; max-width: 1200px; margin: 0 auto;">
+        <!-- Карточка 1: Метизы -->
+        <a href="{{ url_for('category_view', slug='metizy') }}" class="product-card">
+            <div class="product-img" style="background-image: url('https://uniform-met.ru/upload/images/articles/klassifikatsiya-boltov/image004.jpg'); height: 200px; background-size: cover;">
+            </div>
+            <div class="product-info">
+                <h3>Метизы и Анкеры</h3>
+                <p>Болты, гайки, шайбы, анкерные болты.</p>
+            </div>
+        </a>
+
+        <!-- Карточка 2: Саморезы -->
+        <a href="{{ url_for('category_view', slug='samorezy') }}" class="product-card">
+            <div class="product-img" style="background-image: url('https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTbt6mBPslJNDrEFbWD8HcPheHCJnZe3hNKTTz3MKd4fQ&s=10'); height: 200px; background-size: cover;"></div>
+            <div class="product-info">
+                <h3>Саморезы и Дюбели</h3>
+                <p>Крепёж для гипсокартона, дерева, бетона.</p>
+            </div>
+        </a>
+
+        <!-- Карточка 3: Скобяные -->
+        <a href="{{ url_for('category_view', slug='skobyanye') }}" class="product-card">
+            <div class="product-img" style="background-image: url('https://nashdom41.ru/upload/images/07%D0%B4%D0%BB%D0%B4.jpg'); height: 200px; background-size: cover;"></div>
+            <div class="product-info">
+                <h3>Скобяные изделия</h3>
+                <p>Ручки, петли, замки, фурнитура.</p>
+            </div>
+        </a>
+    </div>
+</section>
+<section class="business-models" id="opt">
+    <div class="model-box">
+        <h2>Оптовым клиентам</h2>
+        <ul>
+            <li>Индивидуальный прайс-лист</li>
+            <li>Отсрочка платежа</li>
+            <li>Подбор аналогов</li>
+            <li>Доставка на объекты</li>
+        </ul>
+    </div>
+    <div class="model-box">
+        <h2>Розничным покупателям</h2>
+        <ul>
+            <li>Продажа от 1 штуки</li>
+            <li>Консультация мастеров</li>
+            <li>Удобная парковка</li>
+            <li>Оплата картой/наличными</li>
+        </ul>
+    </div>
+</section>
+
+{% endblock %}
